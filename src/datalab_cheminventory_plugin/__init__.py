@@ -533,6 +533,8 @@ class ChemInventoryDatalabSyncer:
         ids_found = set()
 
         with DatalabClient(self.datalab_api_url) as datalab_client:
+            datalab_client.headers["User-Agent"] = self.cheminventory.user_agent
+
             successes = 0
             failures = 0
             updated = 0
