@@ -240,3 +240,15 @@ def test_disposing_datalab_native_item_deletes_container(syncer, fake_cheminvent
     syncer.sync()
     assert len(fake_cheminventory.added_containers) == 1
     assert fake_cheminventory.rows == []
+
+
+def test_both_sync_directions_set_plugin_user_agent(syncer, fake_datalab):
+    user_agent = syncer.cheminventory.user_agent
+    assert user_agent.startswith("datalab-cheminventory-plugin/")
+
+    syncer.sync_to_datalab(dry_run=True)
+    assert fake_datalab.headers["User-Agent"] == user_agent
+
+    fake_datalab.headers.clear()
+    syncer.sync_to_cheminventory(set(), set(), dry_run=True)
+    assert fake_datalab.headers["User-Agent"] == user_agent

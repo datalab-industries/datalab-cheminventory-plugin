@@ -138,6 +138,8 @@ class FakeDatalab:
         self.headers: dict[str, str] = {}
 
     def __call__(self, api_url, *args, **kwargs):
+        # The real client resets its User-Agent every time it is constructed
+        self.headers["User-Agent"] = "Datalab Python API/test"
         return self
 
     def __enter__(self):
