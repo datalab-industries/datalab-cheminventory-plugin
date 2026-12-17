@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # uv.lock determines what is installed in the published Docker image
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    # Skip brand new releases (does not delay security updates)
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+        exclude-patterns: ["datalab-api"]
+
+  # Base image digests
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      docker:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
