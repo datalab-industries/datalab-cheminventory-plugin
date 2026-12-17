@@ -40,6 +40,25 @@ jobs:
           with:
             images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
+        - name: Build image for testing
+          uses: docker/build-push-action@v4
+          with:
+            context: .
+            load: true
+            tags: smoke-test
+
+        # The unit tests mock all HTTP, so check here that the installed plugin
+        # imports and that both HTTP clients can verify TLS inside the image.
+        # Any HTTP response is a pass; only connection/TLS errors fail.
+        - name: Check plugin import and HTTPS inside the image
+          run: |
+            docker run --rm smoke-test uv run python -c "
+            import datalab_cheminventory_plugin
+            import httpx, httpx2
+            for client in (httpx, httpx2):
+                print(client.__name__, client.get('https://pypi.org/', timeout=30).status_code)
+            "
+
         - name: Build and push image
           id: push
           uses: docker/build-push-action@v4
