@@ -2,7 +2,7 @@ import os
 from importlib.metadata import version
 from typing import Any
 
-import httpx
+import httpx2
 
 from ._logging import LOGGER
 
@@ -14,9 +14,9 @@ class ChemInventoryAPI:
     error handling, authentication and parsing of the JSON response.
     """
 
-    timeout: httpx.Timeout = httpx.Timeout(60.0, read=180.0)
+    timeout: httpx2.Timeout = httpx2.Timeout(60.0, read=180.0)
     user_agent = f"datalab-cheminventory-plugin/{version('datalab-cheminventory-plugin')}"
-    _session: httpx.Client | None = None
+    _session: httpx2.Client | None = None
     inventory_number: int | None = None
 
     def __init__(self, inventory_number: int | None = None):
@@ -113,9 +113,9 @@ class ChemInventoryAPI:
         return active, others
 
     @property
-    def session(self) -> httpx.Client:
+    def session(self) -> httpx2.Client:
         if self._session is None:
-            self._session = httpx.Client(timeout=self.timeout)
+            self._session = httpx2.Client(timeout=self.timeout)
         return self._session
 
     def __del__(self):
@@ -136,7 +136,7 @@ class ChemInventoryAPI:
             "User-Agent": self.user_agent,
         }
 
-    def _post(self, endpoint: str, body: dict[str, Any] | None = None) -> httpx.Response:
+    def _post(self, endpoint: str, body: dict[str, Any] | None = None) -> httpx2.Response:
         """Make a POST request to the cheminventory API, returning the raw response."""
         if body is None:
             body = {}

@@ -5,7 +5,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any, Literal
 
-import httpx
+import httpx2
 import rich.progress
 import rich.traceback
 from datalab_api import DatalabClient, DuplicateItemError
@@ -173,7 +173,7 @@ class ChemInventoryDatalabSyncer:
             dest_dir = Path(tempfile.mkdtemp())
         file_url = str(self.cheminventory.post("/filestore/download", body={"fileid": file_id}))
         file_path = dest_dir / f"{file_id}.pdf"
-        with httpx.stream("GET", file_url, timeout=self.cheminventory.timeout) as response:
+        with httpx2.stream("GET", file_url, timeout=self.cheminventory.timeout) as response:
             with open(file_path, "wb") as file:
                 for chunk in response.iter_bytes():
                     file.write(chunk)
