@@ -1,10 +1,15 @@
 import copy
 import json
 
-import respx
+import httpx2
 from datalab_api import DuplicateItemError
-from httpx import Response
+from httpx2 import Response
 from pytest import fixture
+
+# respx imports `httpx`/`httpcore`; point those at httpx2 so its mocks patch our client
+httpx2.alias_httpx()
+
+import respx  # noqa: E402
 
 
 @fixture
